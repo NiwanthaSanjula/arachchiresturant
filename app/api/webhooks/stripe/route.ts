@@ -10,8 +10,6 @@ import { CartItem } from "@/store/cartStore";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
-// IMPORTANT: disable Next.js body parsing - Stripe needs the raw body to verify the webhook signature
-export const config = { api: { bodyParser: false } };
 
 export async function POST(req: NextRequest) {
     const body = await req.text(); // raw body as string

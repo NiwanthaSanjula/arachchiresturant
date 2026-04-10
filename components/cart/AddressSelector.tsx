@@ -1,15 +1,13 @@
 "use client";
 
-// Lets the user pick a saved address OR type a new one.
-// Called from the cart page before placing order.
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { motion, AnimatePresence } from "framer-motion";
 import { IAddressClient } from "@/types/address";
 import { saveAddress } from "@/lib/actions/address.actions";
-import { FiPlus, FiCheck, FiMapPin } from "react-icons/fi";
+import { FiPlus, FiCheck, FiMapPin, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 const newAddressSchema = z.object({
@@ -17,7 +15,7 @@ const newAddressSchema = z.object({
     houseNo: z.string().min(1, "House number is required"),
     street: z.string().min(3, "Street is required"),
     city: z.string().min(2, "City is required"),
-    phone: z.string().regex(/^[0-9+\-\s()]{7,20}$/, "Invalid phone"),
+    phone: z.string().regex(/^[0-9+\-\s()]{7,20}$/, "Invalid phone number"),
 });
 
 type NewAddressForm = z.infer<typeof newAddressSchema>;
@@ -28,28 +26,24 @@ interface Props {
     onSelect: (formatted: string, id: string) => void;
 }
 
-// Formats address object into a single string stored on the order
 function formatAddress(a: IAddressClient | NewAddressForm): string {
     const addr = a as Record<string, string | undefined>;
-    const postalPart = addr.postalCode ? ` ${addr.postalCode}` : "";
-    return `${addr.street}, ${addr.city}${postalPart} | ${addr.phone}`;
+    return `${addr.houseNo}, ${addr.street}, ${addr.city} | ${addr.phone}`;
 }
 
-export default function AddressSelector({
-    savedAddresses,
-    selectedAddressId,
-    onSelect,
-}: Props) {
+// Shared input class
+const inputCls = `
+    w-full bg-neutral-900 border border-white/8 hover:border-white/15
+    focus:border-primary/60 rounded-xl px-4 py-3 text-white text-sm
+    placeholder:text-neutral-600 outline-none transition-colors duration-200
+`;
+
+export default function AddressSelector({ savedAddresses, selectedAddressId, onSelect }: Props) {
     const [showNewForm, setShowNewForm] = useState(savedAddresses.length === 0);
     const [addresses, setAddresses] = useState(savedAddresses);
     const [saving, setSaving] = useState(false);
 
-    const {
-        register,
-        handleSubmit,
-        reset,
-        formState: { errors },
-    } = useForm<NewAddressForm>({
+    const { register, handleSubmit, reset, formState: { errors } } = useForm<NewAddressForm>({
         resolver: zodResolver(newAddressSchema),
         defaultValues: { label: "Home" },
     });
@@ -60,8 +54,7 @@ export default function AddressSelector({
         setSaving(false);
 
         if (result.success && result.data) {
-            // Add to local list and auto-select the new address
-            setAddresses((prev) => [...prev, result.data!]); // Use ! since we already checked result.data
+            setAddresses((prev) => [...prev, result.data!]);
             onSelect(formatAddress(result.data!), result.data!._id);
             setShowNewForm(false);
             reset();
@@ -72,157 +65,165 @@ export default function AddressSelector({
 
     return (
         <div className="space-y-3">
-            <h3 className="font-semibold text-lg flex items-center gap-2">
-                <FiMapPin className="text-primary" />
-                Delivery Address
-            </h3>
 
-            {/* Saved addresses list */}
-            {addresses.map((addr) => (
-                <button
-                    key={addr._id}
-                    type="button"
-                    onClick={() => onSelect(formatAddress(addr), addr._id)}
-                    className={`w-full text-left p-4 rounded-xl border transition-colors
-            ${selectedAddressId === addr._id
-                            ? "border-primary bg-primary/10"
-                            : "border-neutral-700 bg-neutral-800/50 hover:border-neutral-500"
-                        }`}
+            {/* Section label */}
+            <div className="flex items-center gap-2 pb-1">
+                <FiMapPin className="w-4 h-4 text-primary" />
+                <h3
+                    className="font-black uppercase tracking-wider text-white text-sm"
+                    style={{ fontFamily: "'Oswald', sans-serif" }}
                 >
-                    <div className="flex items-start justify-between gap-2">
-                        <div>
-                            <span className="text-xs font-semibold text-primary uppercase tracking-wide">
-                                {addr.label}
-                            </span>
-                            <p className="text-sm mt-0.5">{addr.houseNo}</p>
-                            <p className="text-sm mt-0.5">{addr.street}</p>
-                            <p className="text-sm text-neutral-400">
-                                {addr.city}
-                            </p>
-                            <p className="text-sm text-neutral-400">{addr.phone}</p>
+                    Delivery Address
+                </h3>
+            </div>
+
+            {/* Saved address cards */}
+            {addresses.map((addr) => {
+                const isSelected = selectedAddressId === addr._id;
+                return (
+                    <motion.button
+                        key={addr._id}
+                        type="button"
+                        onClick={() => onSelect(formatAddress(addr), addr._id)}
+                        whileTap={{ scale: 0.99 }}
+                        className={`w-full text-left p-4 rounded-2xl border transition-all duration-200
+                            ${isSelected
+                                ? "border-primary/50 bg-primary/8 shadow-[0_0_20px_-8px_--theme(--color-primary/30)]"
+                                : "border-white/5 bg-neutral-900 hover:border-white/10"
+                            }`}
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="flex gap-3 items-start">
+                                {/* Address type dot */}
+                                <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${isSelected ? "bg-primary" : "bg-neutral-600"} transition-colors`} />
+                                <div>
+                                    <span
+                                        className={`text-[10px] font-black uppercase tracking-widest ${isSelected ? "text-primary" : "text-neutral-500"}`}
+                                        style={{ fontFamily: "'Oswald', sans-serif" }}
+                                    >
+                                        {addr.label}
+                                    </span>
+                                    <p className="text-white text-sm font-medium mt-0.5">{addr.houseNo}, {addr.street}</p>
+                                    <p className="text-neutral-500 text-xs mt-0.5">{addr.city}</p>
+                                    <p className="text-neutral-500 text-xs">{addr.phone}</p>
+                                </div>
+                            </div>
+
+                            {isSelected && (
+                                <motion.div
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                                    className="w-6 h-6 rounded-full bg-primary flex items-center justify-center shrink-0"
+                                >
+                                    <FiCheck className="w-3.5 h-3.5 text-black" />
+                                </motion.div>
+                            )}
                         </div>
-                        {selectedAddressId === addr._id && (
-                            <FiCheck className="w-5 h-5 text-primary shrink-0 mt-1" />
-                        )}
-                    </div>
-                </button>
-            ))}
+                    </motion.button>
+                );
+            })}
 
-            {/* Add new address toggle */}
-            {!showNewForm ? (
-                <button
-                    type="button"
-                    onClick={() => setShowNewForm(true)}
-                    className="w-full flex items-center justify-center gap-2 p-3 rounded-xl 
-            border border-dashed border-neutral-600 text-neutral-400 
-            hover:border-primary hover:text-primary transition-colors text-sm"
-                >
-                    <FiPlus className="w-4 h-4" />
-                    Add new address
-                </button>
-            ) : (
-                // New address form
-                <form
-                    onSubmit={handleSubmit(onSaveNew)}
-                    className="p-4 rounded-xl border border-neutral-700 bg-neutral-800/50 space-y-3"
-                >
-                    <p className="font-medium text-sm text-neutral-300">New address</p>
-
-                    {/* Label */}
-                    <div>
-                        <select
-                            {...register("label")}
-                            className="w-full bg-neutral-700 border border-neutral-600 rounded-lg 
-                px-3 py-2.5 text-sm focus:outline-none focus:border-primary"
-                        >
-                            <option>Home</option>
-                            <option>Work</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-                    {/* House Number */}
-                    <div>
-                        <input
-                            {...register("houseNo")}
-                            placeholder="House Number"
-                            className="w-full bg-neutral-700 border border-neutral-600 rounded-lg 
-                px-3 py-2.5 text-sm placeholder-neutral-500 focus:outline-none 
-                focus:border-primary"
-                        />
-                        {errors.houseNo && (
-                            <p className="text-xs text-red-400 mt-1">{errors.houseNo.message}</p>
-                        )}
-                    </div>
-
-
-
-                    {/* Street */}
-                    <div>
-                        <input
-                            {...register("street")}
-                            placeholder="Street address"
-                            className="w-full bg-neutral-700 border border-neutral-600 rounded-lg 
-                px-3 py-2.5 text-sm placeholder-neutral-500 focus:outline-none 
-                focus:border-primary"
-                        />
-                        {errors.street && (
-                            <p className="text-xs text-red-400 mt-1">{errors.street.message}</p>
-                        )}
-                    </div>
-
-                    {/* City + Postal */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <input
-                                {...register("city")}
-                                placeholder="City"
-                                className="w-full bg-neutral-700 border border-neutral-600 rounded-lg 
-                  px-3 py-2.5 text-sm placeholder-neutral-500 focus:outline-none 
-                  focus:border-primary"
-                            />
-                            {errors.city && (
-                                <p className="text-xs text-red-400 mt-1">{errors.city.message}</p>
+            {/* Add new — toggle button */}
+            <AnimatePresence mode="wait">
+                {!showNewForm ? (
+                    <motion.button
+                        key="add-btn"
+                        type="button"
+                        onClick={() => setShowNewForm(true)}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl
+                                   border border-dashed border-white/10 hover:border-primary/40
+                                   text-neutral-500 hover:text-primary
+                                   text-xs uppercase tracking-widest font-semibold
+                                   transition-colors duration-200"
+                    >
+                        <FiPlus className="w-3.5 h-3.5" />
+                        Add new address
+                    </motion.button>
+                ) : (
+                    /* New address form */
+                    <motion.form
+                        key="add-form"
+                        onSubmit={handleSubmit(onSaveNew)}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className="bg-neutral-900 border border-white/8 rounded-2xl p-4 space-y-3"
+                    >
+                        {/* Form header */}
+                        <div className="flex items-center justify-between mb-1">
+                            <p
+                                className="text-xs font-black uppercase tracking-widest text-white"
+                                style={{ fontFamily: "'Oswald', sans-serif" }}
+                            >
+                                New Address
+                            </p>
+                            {addresses.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowNewForm(false)}
+                                    className="w-6 h-6 rounded-lg bg-neutral-800 border border-white/5
+                                               flex items-center justify-center
+                                               text-neutral-500 hover:text-white transition-colors"
+                                >
+                                    <FiX className="w-3 h-3" />
+                                </button>
                             )}
                         </div>
 
-                    </div>
+                        {/* Label select */}
+                        <select
+                            {...register("label")}
+                            className={inputCls + " cursor-pointer"}
+                        >
+                            <option value="Home">🏠 Home</option>
+                            <option value="Work">💼 Work</option>
+                            <option value="Other">📍 Other</option>
+                        </select>
 
-                    {/* Phone */}
-                    <div>
-                        <input
-                            {...register("phone")}
-                            placeholder="Phone number"
-                            className="w-full bg-neutral-700 border border-neutral-600 rounded-lg 
-                px-3 py-2.5 text-sm placeholder-neutral-500 focus:outline-none 
-                focus:border-primary"
-                        />
-                        {errors.phone && (
-                            <p className="text-xs text-red-400 mt-1">{errors.phone.message}</p>
-                        )}
-                    </div>
+                        {/* House no */}
+                        <div>
+                            <input {...register("houseNo")} placeholder="House / Flat number" className={inputCls} />
+                            {errors.houseNo && <p className="text-red-400 text-[11px] mt-1.5 pl-1">{errors.houseNo.message}</p>}
+                        </div>
 
-                    <div className="flex gap-2">
-                        <button
+                        {/* Street */}
+                        <div>
+                            <input {...register("street")} placeholder="Street address" className={inputCls} />
+                            {errors.street && <p className="text-red-400 text-[11px] mt-1.5 pl-1">{errors.street.message}</p>}
+                        </div>
+
+                        {/* City */}
+                        <div>
+                            <input {...register("city")} placeholder="City" className={inputCls} />
+                            {errors.city && <p className="text-red-400 text-[11px] mt-1.5 pl-1">{errors.city.message}</p>}
+                        </div>
+
+                        {/* Phone */}
+                        <div>
+                            <input {...register("phone")} placeholder="Phone number" className={inputCls} />
+                            {errors.phone && <p className="text-red-400 text-[11px] mt-1.5 pl-1">{errors.phone.message}</p>}
+                        </div>
+
+                        {/* Submit */}
+                        <motion.button
                             type="submit"
                             disabled={saving}
-                            className="flex-1 bg-primary hover:bg-primary/75 disabled:opacity-50 
-                text-white text-sm font-medium py-2.5 rounded-lg transition-colors"
+                            whileTap={{ scale: 0.97 }}
+                            className="w-full bg-primary hover:bg-white disabled:opacity-40
+                                       text-black font-black uppercase tracking-wider text-xs
+                                       py-3.5 rounded-xl transition-colors duration-200 mt-1"
+                            style={{ fontFamily: "'Oswald', sans-serif" }}
                         >
-                            {saving ? "Saving..." : "Save & use this address"}
-                        </button>
-                        {addresses.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={() => setShowNewForm(false)}
-                                className="px-4 bg-neutral-700 hover:bg-neutral-600 text-sm 
-                  rounded-lg transition-colors"
-                            >
-                                Cancel
-                            </button>
-                        )}
-                    </div>
-                </form>
-            )}
+                            {saving ? "Saving…" : "Save & Use This Address"}
+                        </motion.button>
+                    </motion.form>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
