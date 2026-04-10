@@ -5,9 +5,8 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
-import type { User as NextAuthUser, Account } from "next-auth";
-import type { JWT } from "next-auth/jwt";
-import type { Session } from "next-auth";
+import mongoose from "mongoose";
+import type { User as NextAuthUser } from "next-auth";
 import { connectDB } from "./db";
 import User from "@/models/User";
 import { authConfig } from "./auth.config";
@@ -71,7 +70,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ],
 
     callbacks: {
-        authorized: authConfig.callbacks!.authorized!,
+        ...authConfig.callbacks,
 
         async signIn({
             user,
@@ -115,17 +114,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Runs when a JWT is created or updated
         // We add custom field (like 'role') to the token here.
         async jwt({ token, user, trigger, session }) {
+            // Initial sign in
             if (user) {
-                // First time: just logged in - add their data to the token
                 token.id = user.id as string;
-                token.role = (user as any).role ?? "user";
+                token.role = user.role ?? "user";
             }
 
-            // Handle session updates (e.g.,when user changes their profile)
+            // Auto-heal stale UUID cookies or Google OAuth mismatch IDs
+            if (token.email && !mongoose.Types.ObjectId.isValid(token.id as string)) {
+                await connectDB();
+                const dbUser = await User.findOne({ email: token.email }).lean();
+                if (dbUser) {
+                    token.id = dbUser._id.toString(); // real MongoDB ObjectId
+                    token.role = dbUser.role;
+                }
+            }
+
             if (trigger === "update" && session) {
                 token.name = session.name;
                 token.image = session.image;
             }
+
             return token;
         },
 
@@ -135,7 +144,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         async session({ session, token }) {
             if (token && session.user) {
                 session.user.id = token.id as string;
-                (session.user as any).role = token.role as string;
+                session.user.role = token.role as "user" | "admin";
             }
             return session;
         }

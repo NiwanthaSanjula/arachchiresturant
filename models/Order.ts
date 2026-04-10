@@ -13,8 +13,12 @@ export interface IOrder extends Document {
     user: mongoose.Types.ObjectId;
     items: IOrderItem[];
     total: number;
+    deliveryFee: number;
     status: "pending" | "preparing" | "delivered" | "cancelled";
+    paymentMethod: "card" | "cod";
+    paymentStatus: "unpaid" | "paid" | "refunded";
     address: string;
+    stripeSessionId?: string;
     createdAt: Date;
 }
 
@@ -35,7 +39,8 @@ const OrderSchema = new Schema<IOrder>(
         user: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            required: true,
+            index: true
         },
         items: {
             type: [OrderItemSchema],
@@ -50,10 +55,30 @@ const OrderSchema = new Schema<IOrder>(
             required: true,
             min: [0, "Total cannot be negative"]
         },
+        deliveryFee: {
+            type: Number,
+            required: true,
+            min: [0, "Delivery fee cannot be negative"]
+        },
         status: {
             type: String,
             enum: ["pending", "preparing", "delivered", "cancelled"],
             default: "pending",
+        },
+        paymentMethod: {
+            type: String,
+            enum: ["card", "cod"],
+            required: true,
+        },
+        paymentStatus: {
+            type: String,
+            enum: ["unpaid", "paid", "refunded"],
+            default: "unpaid",
+        },
+        stripeSessionId: {
+            type: String,
+            unique: true,
+            sparse: true // only index non-null values
         },
         address: {
             type: String,

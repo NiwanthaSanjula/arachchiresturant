@@ -2,7 +2,7 @@
 // We use the same schemas on both client (form validation) and server (API validation).
 // This prevents inconsistency between frontend and backend rules.
 
-import { email, z } from 'zod';
+import { z } from 'zod';
 
 // Login form Schema________________________________________________________________________
 export const loginSchema = z.object({
@@ -38,5 +38,5 @@ export const registerSchema = z.object({
 });
 
 // Typestript types inferred from schemas - no need to define them seperately
-export type loginInput = z.infer<typeof loginSchema>;
-export type registerinput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type Registerinput = z.infer<typeof registerSchema>;

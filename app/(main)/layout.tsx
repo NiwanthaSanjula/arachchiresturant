@@ -10,10 +10,13 @@ export default function MenuLayout({
 }) {
     return (
         <div>
-            <PromoBanner />
-            <div className="max-w-7xl mx-auto">
-                <Navbar />
-                {children}
+            <div className="">
+                <Navbar>
+                    <PromoBanner />
+                </Navbar>
+                <main className="">
+                    {children}
+                </main>
             </div>
             <Footer />
         </div>

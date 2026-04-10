@@ -16,7 +16,7 @@ const PromoBanner = () => {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.4, ease: "easeInOut" }}
-                className="bg-primary flex items-center justify-between gap-2 py-2 px-6 text-dark text-center text-sm font-medium "
+                className="sticky top-0 right-0 left-0 bg-primary flex items-center justify-between gap-2 py-2 px-6 text-dark text-center text-sm font-medium z-50 "
             >
                 <div className="flex items-center justify-center gap-2 grow tracking-wider">
                     Free delivery on orders over $50

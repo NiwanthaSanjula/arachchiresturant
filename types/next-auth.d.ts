@@ -1,8 +1,7 @@
 // Extends NextAuth's built-in TypeScript types to include our custom fields.
 // Without this file, TypeScript won't know about 'id' or 'role' on the session
 
-import { DefaultSession } from "next-auth";
-import { JWT } from "next-auth/jwt"
+import "next-auth/jwt";
 
 declare module 'next-auth' {
     interface Session {

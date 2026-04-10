@@ -1,4 +1,4 @@
-import mongoose, { Model, Schema } from "mongoose";
+import mongoose, { Model, Schema, Document } from "mongoose";
 
 export interface IProduct extends Document {
     name: string;
@@ -8,6 +8,7 @@ export interface IProduct extends Document {
     discountPrice?: number;
     category: string;
     image: string;
+    portion: number;
     isFeatured: boolean;
     rating: number;
     numReviews: number;
@@ -16,14 +17,18 @@ export interface IProduct extends Document {
 }
 
 export const FOOD_CATEGORIES = [
+    "Special",
     "Burger",
     "Kottu",
     "Rice",
     "Pizza",
     "Noodle",
-    "Pasta",
-    "Salad",
-    "Drinks",
+    "Spaghetti",
+    "Soup",
+    "Dosa",
+    "Juice",
+    "Side Dish",
+    "Coffee",
     "Dessert",
 ] as const;
 
@@ -56,8 +61,8 @@ const ProductSchema = new Schema<IProduct>(
             type: Number,
             default: 0,
             validate: {
-                validator: function (this: any, value: number) {
-                    return value <= this.price;
+                validator: function (value: number) {
+                    return value <= (this as unknown as { price: number }).price;
                 },
                 message: "Discount price must be less than or equal to the original price"
             }
@@ -75,6 +80,10 @@ const ProductSchema = new Schema<IProduct>(
             required: [true, "Product image is required"],
             // This will be a Cloudinary URL like:
             // https://res.cloudinary.com/yourcloud/image/upload/v123/foodorder/abc.jpg
+        },
+        portion: {
+            type: Number,
+            default: 1,
         },
         isFeatured: {
             type: Boolean,

@@ -1,18 +1,12 @@
-import NextAuth from 'next-auth';
+// proxy.ts (Root folder)
+import NextAuth from "next-auth";
 import { authConfig } from "@/lib/auth.config";
 
-// Lightweight NextAuth instance - no providers, just session reading + authorized callback
-export const { auth: middleware } = NextAuth(authConfig);
+// Create a separate, LIGHTWEIGHT instance for the Edge runtime
+const { auth } = NextAuth(authConfig);
 
-export default middleware;
+export default auth; // This is now a clean function for Next.js
 
 export const config = {
-    // Run middleware on all routes EXCEPT:
-    //      - Next.js internals
-    //      - Static files (png, jpg, svg,...)
-    //      - API routes (they handle their own auth checks)
-
-    matcher: [
-        "/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp)).*)",
-    ],
+    matcher: ["/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp)).*)"],
 }
