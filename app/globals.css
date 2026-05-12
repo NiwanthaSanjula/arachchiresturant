@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -85,6 +86,29 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-marquee: marquee 10s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 10s linear infinite;
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0%);
+    }
+
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes marquee-reverse {
+    0% {
+      transform: translateX(-50%);
+    }
+
+    100% {
+      transform: translateX(0%);
+    }
+  }
 }
 
 .dark {
@@ -133,4 +157,31 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Tiptap editor prose overrides */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #525252;
+  pointer-events: none;
+  height: 0;
+}
+
+.tiptap ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.tiptap ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.tiptap strong {
+  color: white;
+}
+
+.tiptap em {
+  color: #d4d4d4;
 }

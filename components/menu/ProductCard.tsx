@@ -36,8 +36,8 @@ export default function ProductCard({ product }: { product: Product }) {
         toast.success(`${product.name} added!`);
     };
 
-    const displayPrice = product.discountPrice ?? product.price;
-    const hasDiscount = product.discountPrice && product.discountPrice < product.price;
+    const displayPrice = product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price;
+    const hasDiscount = product.discountPrice != null && product.discountPrice > 0 && product.discountPrice < product.price;
 
     return (
         <Link href={`/menu/${product._id}`} className="block h-full">
@@ -115,7 +115,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
                     {/* Description */}
                     <p className="text-neutral-400 text-xs leading-relaxed line-clamp-2 mb-2">
-                        {product.description}
+                        {product.description.replace(/<[^>]*>/g, "")}
                     </p>
 
                     {/* Portions pill */}

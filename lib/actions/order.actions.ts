@@ -6,6 +6,7 @@ import { stripe } from "../stripe";
 import { calculateDeliveryFee } from "../pricing";
 import { connectDB } from "../db";
 import Order from "@/models/Order";
+import Product from "@/models/Product";
 
 // Validation_________________________________________________________________________________________
 const placeOrderSchema = z.object({
@@ -66,6 +67,13 @@ export async function placeOrder(input: PlaceOrderInput) {
             paymentStatus: "unpaid",
             status: "pending"
         });
+        await Promise.all(
+            items.map((item) =>
+                Product.findByIdAndUpdate(item.id, {
+                    $inc: { salesCount: item.qty },
+                })
+            )
+        );
 
         return {
             success: true,

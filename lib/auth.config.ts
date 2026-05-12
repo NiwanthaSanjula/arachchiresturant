@@ -7,11 +7,35 @@ export const authConfig: NextAuthConfig = {
     },
 
     session: { strategy: "jwt" },
-
     providers: [],
 
     callbacks: {
+
+        async jwt({ token, user }) {
+            if (user) {
+                token.id = user.id as string;
+                token.role = user.role ?? "user";
+            }
+            return token;
+        },
+
+        async session({ session, token }) {
+            if (token && session.user) {
+                session.user.id = token.id as string;
+                session.user.role = token.role as "user" | "admin";
+            }
+            return session;
+        },
+
+
         authorized({ auth, request: { nextUrl } }) {
+
+            console.log("🔍 MIDDLEWARE AUTH:", {
+                user: auth?.user,
+                role: auth?.user?.role,
+                path: nextUrl.pathname,
+            });
+
             const isLoggedIn = !!auth?.user
             const isAdmin = auth?.user.role === "admin"
 

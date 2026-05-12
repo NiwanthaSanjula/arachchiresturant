@@ -1,6 +1,6 @@
 import MenuClient from "@/components/menu/MenuClient";
 import { getProducts } from "@/lib/actions/product.actions";
-import { FOOD_CATEGORIES } from "@/models/Product";
+import { FOOD_CATEGORIES } from "@/lib/constants";
 
 interface MenuPageProps {
     searchParams: Promise<{
@@ -36,7 +36,7 @@ export default async function Menu({ searchParams }: MenuPageProps) {
         <div className="min-h-screen w-full self-stretch bg-neutral-950">
 
             {/* ___ Hero Banner ___ */}
-            <div className="relative w-full overflow-hidden bg-neutral-950 border-b border-white/5">
+            <div className="relative w-full overflow-hidden bg-neutral-950 border-b border-white/5 pt-8">
 
                 {/* Grain */}
                 <div

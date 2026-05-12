@@ -1,4 +1,5 @@
 import mongoose, { Model, Schema, Document } from "mongoose";
+import { FOOD_CATEGORIES } from "@/lib/constants";
 
 export interface IProduct extends Document {
     name: string;
@@ -12,25 +13,11 @@ export interface IProduct extends Document {
     isFeatured: boolean;
     rating: number;
     numReviews: number;
+    salesCount: number;
     available: boolean;
     createdAt: Date;
+    updatedAt: Date;
 }
-
-export const FOOD_CATEGORIES = [
-    "Special",
-    "Burger",
-    "Kottu",
-    "Rice",
-    "Pizza",
-    "Noodle",
-    "Spaghetti",
-    "Soup",
-    "Dosa",
-    "Juice",
-    "Side Dish",
-    "Coffee",
-    "Dessert",
-] as const;
 
 const ProductSchema = new Schema<IProduct>(
     {
@@ -50,7 +37,7 @@ const ProductSchema = new Schema<IProduct>(
         description: {
             type: String,
             required: [true, "Description is required"],
-            minlength: [200, "Description must be at least 200 characters"]
+            minlength: [100, "Description must be at least 100 characters"]
         },
         price: {
             type: Number,
@@ -98,6 +85,12 @@ const ProductSchema = new Schema<IProduct>(
         numReviews: {
             type: Number,
             default: 0,
+        },
+        salesCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+            // Incremented every time an order containing this product is placed
         },
         available: {
             type: Boolean,

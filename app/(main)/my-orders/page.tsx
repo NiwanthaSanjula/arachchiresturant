@@ -15,7 +15,7 @@ export default async function MyOrdersPage() {
     const { data: orders } = (await getMyOrders()) as { data: IOrderClient[] };
 
     return (
-        <div className="min-h-screen bg-neutral-950 px-4 sm:px-6 py-8 pt-24">
+        <div className="relative min-h-screen bg-neutral-950 px-4 sm:px-6 py-8 pt-24 overflow-x-hidden">
 
             {/* Ambient top glow */}
             <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[250px] bg-primary/8 rounded-full blur-[100px]" />

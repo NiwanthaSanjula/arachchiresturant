@@ -19,8 +19,36 @@ const oswald = Oswald({
 });
 
 export const metadata: Metadata = {
-  title: "Food Order",
-  description: "Food Order",
+  // %s gets replaced with page-specific titles
+  // e.g. "Menu | Arachchi Restaurant"
+  title: {
+    default: "Arachchi Restaurant — Fresh Food, Fast Delivery",
+    template: "%s | Arachchi Restaurant",
+  },
+  description:
+    "Order delicious handcrafted meals online. Burgers, pizza, kottu, and more. Fast delivery, fresh ingredients.",
+
+  // Open Graph — controls how your link looks when shared on social media
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "Arachchi Restaurant",
+    title: "Arachchi Restaurant — Fresh Food, Fast Delivery",
+    description: "Order delicious handcrafted meals online. Fast delivery, fresh ingredients.",
+  },
+
+  // Twitter card
+  twitter: {
+    card: "summary_large_image",
+    title: "Arachchi Restaurant",
+    description: "Order delicious handcrafted meals online.",
+  },
+
+  // Tells crawlers to index pages and follow links
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
@@ -39,7 +67,7 @@ export default function RootLayout({
           {children}
 
           <Toaster
-            position="bottom-right"
+            position="top-center"
             toastOptions={{
               style: {
                 background: "#1f2937",

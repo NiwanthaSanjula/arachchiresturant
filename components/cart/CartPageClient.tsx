@@ -45,7 +45,7 @@ export default function CartPageClient({ savedAddresses }: Props) {
                     Your cart is <span className="text-primary italic">empty</span>
                 </h2>
                 <p className="text-neutral-500 text-sm mb-10 max-w-xs leading-relaxed">
-                    Looks like you haven't added anything yet. Head to the menu and find something delicious!
+                    Looks like you haven&apos;t added anything yet. Head to the menu and find something delicious!
                 </p>
 
                 <Link

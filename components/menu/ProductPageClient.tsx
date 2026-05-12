@@ -142,15 +142,19 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </div>
 
             {/* ── Description ── */}
-            <p className="text-neutral-400 text-sm leading-relaxed border-t border-white/5 pt-6">
-                {product.description}
-            </p>
+            <div
+                className="text-neutral-400 text-sm leading-relaxed border-t border-white/5 pt-6
+               prose prose-invert prose-sm max-w-none
+               prose-p:text-neutral-400 prose-strong:text-white
+               prose-li:text-neutral-400 prose-ul:pl-4 prose-ol:pl-4"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+            />
 
             {/* ── Quantity + Subtotal ── */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border-t border-white/5 pt-6">
 
                 {/* Qty stepper */}
-                <div className="flex items-center gap-0 bg-neutral-900 border border-white/8 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-0 bg-neutral-900 border border-white/8 rounded-xl backdrop-blur-xs overflow-hidden">
                     <button
                         onClick={() => setQty(Math.max(1, qty - 1))}
                         className="w-11 h-11 flex items-center justify-center text-neutral-400
@@ -174,7 +178,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
                 </div>
 
                 {/* Subtotal pill */}
-                <div className="flex items-center gap-2 bg-neutral-900 border border-white/8 rounded-xl px-5 h-11">
+                <div className="flex items-center gap-2 bg-neutral-900 border border-white/8 backdrop-blur-xs rounded-xl px-5 h-11">
                     <span className="text-neutral-500 text-xs uppercase tracking-widest">Subtotal</span>
                     <span
                         className="text-white font-black text-lg"

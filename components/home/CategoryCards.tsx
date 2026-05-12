@@ -99,7 +99,7 @@ export default function CategoryCards() {
              * w-full self-stretch: fights the parent <main>'s items-center
              * so this section always spans the full viewport width.
          */
-        <section className="relative w-full self-stretch bg-neutral-950 py-16 px-4 sm:px-6 overflow-hidden">
+        <section className="relative w-full self-stretch py-16 px-4 sm:px-6 overflow-hidden">
             <motion.div
                 className="absolute hidden md:block top-10 -right-20 z-0 w-[200px] h-[200px] md:w-[500px] md:h-[500px] pointer-events-none"
                 animate={{ y: [0, -20, 0] }}

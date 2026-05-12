@@ -17,9 +17,38 @@ const nextConfig: NextConfig = {
         hostname: 'images.unsplash.com',
         pathname: '**',
       },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
     ],
+  },
 
+  // Strict mode catches potential React issues early
+  reactStrictMode: true,
+
+  // Security headers on every response
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          // Prevents clickjacking — your page can't be embedded in an iframe
+          { key: "X-Frame-Options", value: "DENY" },
+          // Stops browser from guessing content types
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Controls what data is sent in the Referer header
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Restricts which browser features your site can use
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
   }
+
 };
 
 export default nextConfig;

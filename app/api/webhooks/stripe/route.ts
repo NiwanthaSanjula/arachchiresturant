@@ -6,6 +6,7 @@
 import { connectDB } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import Order from "@/models/Order";
+import Product from "@/models/Product";
 import { CartItem } from "@/store/cartStore";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
@@ -78,6 +79,14 @@ export async function POST(req: NextRequest) {
                 status: "pending",
                 stripeSessionId: session.id,
             });
+
+            await Promise.all(
+                items.map((item: { id: string; qty: number }) =>
+                    Product.findByIdAndUpdate(item.id, {
+                        $inc: { salesCount: item.qty },
+                    })
+                )
+            );
         }
     }
 
